@@ -30,7 +30,9 @@ export function mergeRefs(base, withRefs, exactPunctuation, exactWhitespace) {
 	const existingRefs= /\[\[\d+\]\]/y;
 	const matchingRefs= exactWhitespace ? existingRefs : /\s*\[\[\d+\]\]/y;
 	const gaps= /(?:\s|\[\[\d+\]\])*/y;
-	const wordEnd= /[\p{L}\p{N}]$/u;
+	// Work around a potential V8 14.6 (Node 26) bug where /[\p{L}\p{N}]$/u
+	// skips UTF-16 surrogate pair characters at the end of a string.
+	const wordEnd= /(?:\p{L}|\p{N})$/u;
 	const wordStart= /^[\p{L}\p{N}]/u;
 	let backtrackingMode= 0;
 	let baseIndex= 0, baseBacktrackingIndex= baseIndex;

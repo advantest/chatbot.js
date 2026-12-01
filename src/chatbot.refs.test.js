@@ -151,14 +151,17 @@ describe('chatbot.refs.test.js', () => {
 		['123', '1 23[[1]]', '123'],
 		['11eleven', '11 eleven[[1]]', '11eleven'],
 		['aaa 123', 'aaa123[[1]]', 'aaa 123'],
-		['𐐀𐐁', '𐐀 𐐁[[1]]', '𐐀𐐁'],
 		['aaa bbb', 'aaa[[1]] b bb[[2]]', 'aaa[[1]] bbb'],
 		['aaa bbb', 'aaa [[1]] changed [[2]]', 'aaa [[1]]bbb'],
 		['Hello, World!', 'Hello x World![[1]]', 'Hello, World!'],
-		['𐐀𐐁', '𐐀\t𐐁[[1]]', '𐐀𐐁'],
-		['𐐀 𐐁', '𐐀𐐁[[1]]', '𐐀 𐐁'],
 		['aaa[[0]]bbb', 'aaa bbb[[1]]', 'aaa[[0]]bbb'],
 		['aaa[[0]] bbb', 'aaabbb[[1]]', 'aaa[[0]] bbb'],
+
+		// UTF-16 surrogate pairs characters
+		['\u{10400}\u{10401}', '\u{10400} \u{10401}[[1]]', '\u{10400}\u{10401}'],
+		['\u{10400}\u{10401}', '\u{10400}\t\u{10401}[[1]]', '\u{10400}\u{10401}'],
+		['\u{10400} \u{10401}', '\u{10400}\u{10401}[[1]]', '\u{10400} \u{10401}'],
+
 	])('mergeRefs - does not change tokens: %j / %j', (base, withRefs, expected) => {
 		expect(mergeRefs(base, withRefs)).toBe(expected);
 		expect(mergeRefs(base, withRefs, true)).toBe(expected);
