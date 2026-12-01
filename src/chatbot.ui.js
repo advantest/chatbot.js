@@ -669,36 +669,38 @@ export function chatbotUi(chatbot, parent, config) {
 					// Toolbar
 					const toolbar= createElement(msgContainer, 'div', 'tbar');
 					_toolbarByMsgObj.set(change.msgObj, toolbar);
-					const copyButton= createBtn(toolbar, 'copy', SVG_COPY, 'Copy');
-					copyButton.title= ''; // Disable the native tooltip
-					copyButton.setAttribute('data-tooltip', getConfigString('copyHover', 'Copy'));
-					attachFloatingTooltip(copyButton);
-					const copyButtonDefaultInner= copyButton.innerHTML;
-					addEvent(copyButton, 'click', () => {
-						if (!change.msgObj || !change.msgObj.content) return;
-						const contentStr= getContentText(change.msgObj, false);
-						navigator.clipboard.write([
-								new ClipboardItem(
-									role == 'user'
-									? { 'text/plain': new Blob([contentStr], { type: 'text/plain' }) }
-									: { 'text/plain': new Blob([contentStr], { type: 'text/plain' }),
-										'text/html': new Blob([mdToHtml(contentStr)], { type: 'text/html' }) }
-							)
-						]).then(() => {
-							copyButton.innerHTML= getConfigString('doneBtn', SVG_DONE);
-							copyButton.setAttribute('data-tooltip', 'Copied!');
-							copyButton.setAttribute('data-copied', 'true');
-							if (_tooltipTarget === copyButton) showFloatingTooltip(copyButton);
-							setTimeout(() => {
-								copyButton.innerHTML= copyButtonDefaultInner;
-								copyButton.setAttribute('data-tooltip', getConfigString('copyHover', 'Copy'));
-								copyButton.removeAttribute('data-copied');
+					if (role != 'user' || message.trim()) {
+						const copyButton= createBtn(toolbar, 'copy', SVG_COPY, 'Copy');
+						copyButton.title= ''; // Disable the native tooltip
+						copyButton.setAttribute('data-tooltip', getConfigString('copyHover', 'Copy'));
+						attachFloatingTooltip(copyButton);
+						const copyButtonDefaultInner= copyButton.innerHTML;
+						addEvent(copyButton, 'click', () => {
+							if (!change.msgObj || !change.msgObj.content) return;
+							const contentStr= getContentText(change.msgObj, false);
+							navigator.clipboard.write([
+									new ClipboardItem(
+										role == 'user'
+										? { 'text/plain': new Blob([contentStr], { type: 'text/plain' }) }
+										: { 'text/plain': new Blob([contentStr], { type: 'text/plain' }),
+											'text/html': new Blob([mdToHtml(contentStr)], { type: 'text/html' }) }
+								)
+							]).then(() => {
+								copyButton.innerHTML= getConfigString('doneBtn', SVG_DONE);
+								copyButton.setAttribute('data-tooltip', 'Copied!');
+								copyButton.setAttribute('data-copied', 'true');
 								if (_tooltipTarget === copyButton) showFloatingTooltip(copyButton);
-							}, DONE_DELAY);
-						}).catch(() => {
-							// TODO Error handling when failed to copy; maybe hide copy button
+								setTimeout(() => {
+									copyButton.innerHTML= copyButtonDefaultInner;
+									copyButton.setAttribute('data-tooltip', getConfigString('copyHover', 'Copy'));
+									copyButton.removeAttribute('data-copied');
+									if (_tooltipTarget === copyButton) showFloatingTooltip(copyButton);
+								}, DONE_DELAY);
+							}).catch(() => {
+								// TODO Error handling when failed to copy; maybe hide copy button
+							});
 						});
-					});
+					}
 					if (config && typeof config.customizeMsgFn === 'function') {
 						config.customizeMsgFn(toolbar, msgElement, role == 'user', change.msgObj);
 					}

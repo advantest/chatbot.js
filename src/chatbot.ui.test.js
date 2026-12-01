@@ -962,6 +962,35 @@ describe('chatbot.ui.test.js - attaching images', () => {
 		expect(attachedUrls(), 'attached area cleared').toEqual([]);
 	});
 
+	test('no copy button on user message containing only images', async () => {
+		// Image with text still shows copy button
+		newUi({ attach: true });
+		await choose([imageFile('a')], 1);
+		type('describe');
+		sendBtn().click();
+		await waitFor(() => sentMessages.length === 1, () => `Sent: ${JSON.stringify(sentMessages)}`);
+		expect(queryExpectedElement('.-c-role-user').querySelector('.-c-copy'),
+			'copy button shown on user message with image and text').not.toBeNull();
+
+		// Single image without text
+		newUi({ attach: true });
+		await choose([imageFile('a')], 1);
+		sendBtn().click();
+		await waitFor(() => sentMessages.length === 1, () => `Sent: ${JSON.stringify(sentMessages)}`);
+		expect(queryExpectedElement('.-c-role-assistant').querySelector('.-c-copy'),
+			'assistant message still has a copy button').not.toBeNull();
+		expect(queryExpectedElement('.-c-role-user').querySelector('.-c-copy'),
+			'no copy button on user message with single image only').toBeNull();
+
+		// Multiple images without text
+		newUi({ attach: true });
+		await choose([imageFile('a'), imageFile('b')], 2);
+		sendBtn().click();
+		await waitFor(() => sentMessages.length === 1, () => `Sent: ${JSON.stringify(sentMessages)}`);
+		expect(queryExpectedElement('.-c-role-user').querySelector('.-c-copy'),
+			'no copy button on user message with multiple images only').toBeNull();
+	});
+
 	test('sending without attachment support remains synchronous', () => {
 		newUi();
 		type('hi');
