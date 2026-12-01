@@ -105,9 +105,8 @@ export function chatbot(urlOrConfig) {
 
 		// Add msgObj to receive content via callback
 		let msgObj= undefined;
-		if (!msg && chatbot.messages && chatbot.messages.length > 0
-			&& chatbot.messages[chatbot.messages.length - 1].role === 'assistant'
-			&& typeof chatbot.messages[chatbot.messages.length - 1].role === 'string') {
+		if (!msg && chatbot.messages && chatbot.messages.length
+			&& chatbot.messages[chatbot.messages.length - 1].role === 'assistant') {
 			const lastMsgObj= chatbot.messages[chatbot.messages.length - 1];
 
 			// If the last message is from the assistant, use that instead
