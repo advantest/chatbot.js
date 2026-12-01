@@ -129,11 +129,23 @@ export function chatbot(urlOrConfig) {
 			_apply(chatbot, text, msgObj, true, done);
 		}
 
-		// Deligate to configured connector if any
-		if (typeof chatbot.config.connector === 'function')
+		// Delegate to configured connector if any
+		if (typeof chatbot.config.connector === 'function') {
+			let connectorMsg= msg;
+			let connectorOptions= options;
+			if (msg === undefined) {
+				const prevMsg= chatbot.messages.length > 1 ? chatbot.messages[chatbot.messages.length - 2] : undefined;
+				if (prevMsg && prevMsg.role === 'user') {
+					connectorMsg= prevMsg.content ? prevMsg.content : '';
+					if (!options && prevMsg.options) {
+						connectorOptions= prevMsg.options;
+					}
+				}
+			}
 			return chatbot.config.connector((delta, done, refs, refsDelta, refsDone) =>
-					_apply(chatbot, delta, msgObj, true, done, refs, refsDelta, refsDone),
-				msg, chatbot, options).catch(onErrorFn);
+				_apply(chatbot, delta, msgObj, true, done, refs, refsDelta, refsDone),
+				connectorMsg, chatbot, connectorOptions).catch(onErrorFn);
+		}
 
 		/** @type {(data: any, done: boolean) => void} */
 		function callback(data, done) {

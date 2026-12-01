@@ -191,6 +191,77 @@ describe('chatbot.core.test.js', () => {
 		expect(loggedError.value).toBeInstanceOf(Error);
 	});
 
+	test('reset with send=true passes last message and options to custom connector', async () => {
+		/** @type {Array<{message: chatbot.Content | undefined, options: Record<string, unknown> | undefined}>} */
+		const received= [];
+		/** @type {Promise<void> | undefined} */
+		let pending;
+		const chat= chatbot.chatbot({
+			connector: (callback, message, _chatbot, options) => {
+				received.push({ message, options });
+				pending= Promise.resolve().then(() => {
+					callback(typeof message === 'string' ? message.toUpperCase() : 'reply', true);
+				});
+				return pending;
+			}
+		});
+		/** @type {Array<chatbot.Change>} */
+		const log= [];
+		chat.observe({ update: changes => log.push(...changes) });
+
+		chat.reset([
+			{ role: 'user', content: 'first' },
+			{ role: 'assistant', content: 'FIRST' },
+			{ role: 'user', content: 'second', options: { model: 'test-model' } }
+		], true);
+		await pending;
+
+		expect(received).toEqual([{ message: 'second', options: { model: 'test-model' } }]);
+		expect(chat.messages).toEqual([
+			{ role: 'user', content: 'first' },
+			{ role: 'assistant', content: 'FIRST' },
+			{ role: 'user', content: 'second', options: { model: 'test-model' } },
+			{ role: 'assistant', content: 'SECOND' }
+		]);
+		expect(log.some(change => change.action === 'sendError')).toBe(false);
+	});
+
+	test('reset with send=true handles array content and missing user message for custom connector', async () => {
+		/** @type {Array<{message: chatbot.Content | undefined, options: Record<string, unknown> | undefined}>} */
+		const received= [];
+		/** @type {Promise<void> | undefined} */
+		let pending;
+		const chat= chatbot.chatbot({
+			connector: (callback, message, _chatbot, options) => {
+				received.push({ message, options });
+				pending= Promise.resolve().then(() => {
+					callback('reply', true);
+				});
+				return pending;
+			}
+		});
+
+		/** @type {chatbot.ContentArray} */
+		const arrayContent= [
+			{ type: 'image_url', image_url: { url: 'https://example.com/image.png' } },
+			{ type: 'text', text: 'Describe this image' }
+		];
+		chat.reset([{ role: 'user', content: arrayContent }], true);
+		await pending;
+
+		chat.reset([{ role: 'system', content: 'system prompt' }], true);
+		await pending;
+
+		chat.reset([], true);
+		await pending;
+
+		expect(received).toEqual([
+			{ message: arrayContent, options: undefined },
+			{ message: undefined, options: undefined },
+			{ message: undefined, options: undefined }
+		]);
+	});
+
 	/**
 	 * @type {chatbot.Connector}
 	 */
